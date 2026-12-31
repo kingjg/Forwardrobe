@@ -24,3 +24,23 @@ if (copyButton && bibtex && copyStatus) {
     }
   });
 }
+
+// Play silent comparisons in view and respect manual pauses.
+if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const resume = new WeakSet();
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const video = entry.target;
+      if (entry.intersectionRatio >= 0.4) {
+        if (resume.delete(video)) video.play().catch(() => {});
+      } else if (!video.paused && document.fullscreenElement !== video) {
+        resume.add(video);
+        video.pause();
+      }
+    }
+  }, { threshold: 0.4 });
+  document.querySelectorAll('.demo-grid video').forEach(video => {
+    resume.add(video);
+    observer.observe(video);
+  });
+}
